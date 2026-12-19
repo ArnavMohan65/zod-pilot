@@ -43,6 +43,15 @@ describe("Hebrew localization", () => {
         expect(result.error.issues[0].message).toBe("קטן מדי: הקבוצה (Set) צריכה להכיל 2 פריטים או יותר");
       }
     });
+
+    test("set type singular (feminine - צריכה)", () => {
+      const schema = z.set(z.string()).min(1);
+      const result = schema.safeParse(new Set());
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0].message).toBe("קטן מדי: הקבוצה (Set) צריכה להכיל לפחות פריט אחד");
+      }
+    });
   });
 
   describe("too_big errors with definite article and gendered verbs", () => {
