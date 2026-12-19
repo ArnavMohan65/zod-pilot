@@ -403,7 +403,7 @@ test("url validations", () => {
   const url = z.string().url();
   url.parse("http://google.com");
   url.parse("https://google.com/asdf?asdf=ljk3lk4&asdf=234#asdf");
-  url.parse("https://anonymous:flabada@developer.mozilla.org/en-US/docs/Web/API/URL/password");
+  url.parse("https://user:password@example.com/en-US/docs/Web/API/URL/password");
   url.parse("https://localhost");
   url.parse("https://my.local");
   url.parse("http://aslkfjdalsdfkjaf");
