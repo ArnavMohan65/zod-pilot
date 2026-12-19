@@ -503,7 +503,8 @@ export function slugify(input: string): string {
     .trim()
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-/, "")
+    .replace(/-$/, "");
 }
 
 export const captureStackTrace: (targetObject: object, constructorOpt?: Function) => void = (
