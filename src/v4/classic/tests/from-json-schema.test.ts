@@ -1425,6 +1425,13 @@ test("uniqueItems equality follows JSON semantics", () => {
   expect(schema.safeParse([cyclic, cyclic]).success).toBe(true);
 });
 
+test("uniqueItems handles objects with different key insertion order using localeCompare key sorting", () => {
+  const schema = fromJSONSchema({ type: "array", uniqueItems: true });
+  expect(schema.safeParse([{ a: 1, b: 2 }, { b: 2, a: 1 }]).success).toBe(false);
+  expect(schema.safeParse([{ z: "val", a: "val" }, { a: "val", z: "val" }]).success).toBe(false);
+  expect(schema.safeParse([{ a: 1, b: 2 }, { a: 1, b: 3 }]).success).toBe(true);
+});
+
 test("a carried subschema that references $defs is dropped rather than emitted dangling", () => {
   const schema = fromJSONSchema({
     type: "array",
