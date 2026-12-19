@@ -209,11 +209,16 @@ export function handleUnrepresentable(
   return true;
 }
 
+export const DEFAULT_PROCESS_PARAMS: ProcessParams = Object.freeze({
+  path: Object.freeze([]) as (string | number)[],
+  schemaPath: Object.freeze([]) as schemas.$ZodType[],
+});
+
 // never rename this back to `process`: bundler polyfills inject a top-level `const process` that a lexical declaration of the same name collides with (#6397)
 export function processSchema<T extends schemas.$ZodType>(
   schema: T,
   ctx: ToJSONSchemaContext,
-  _params: ProcessParams = { path: [], schemaPath: [] }
+  _params: ProcessParams = DEFAULT_PROCESS_PARAMS
 ): JSONSchema.BaseSchema {
   const def = schema._zod.def as schemas.$ZodTypes["_zod"]["def"];
 

@@ -28,6 +28,11 @@ type JSONSchemaGeneratorConstructorParams = Pick<
   "metadata" | "target" | "unrepresentable" | "override" | "io"
 >;
 
+const DEFAULT_PARAMS: ProcessParams = Object.freeze({
+  path: Object.freeze([]) as (string | number)[],
+  schemaPath: Object.freeze([]) as schemas.$ZodType[],
+});
+
 /**
  * Legacy class-based interface for JSON Schema generation.
  * This class wraps the new functional implementation to provide backward compatibility.
@@ -101,7 +106,7 @@ export class JSONSchemaGenerator {
    * Process a schema to prepare it for JSON Schema generation.
    * This must be called before emit().
    */
-  process(schema: schemas.$ZodType, _params: ProcessParams = { path: [], schemaPath: [] }): JSONSchema.BaseSchema {
+  process(schema: schemas.$ZodType, _params: ProcessParams = DEFAULT_PARAMS): JSONSchema.BaseSchema {
     return processSchema(schema, this.ctx, _params);
   }
 

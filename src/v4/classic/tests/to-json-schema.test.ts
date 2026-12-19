@@ -3439,6 +3439,17 @@ test("JSONSchemaGenerator re-runs shared passes on a no-params emit", () => {
   expect(second.properties.x).toEqual({ $ref: "__shared.json#/$defs/schema0" });
 });
 
+test("JSONSchemaGenerator.process uses frozen default params when _params is omitted", () => {
+  const schema = z.string();
+  const gen = new z.core.JSONSchemaGenerator();
+  const res = gen.process(schema);
+  expect(res).toBeDefined();
+  expect(gen.emit(schema)).toEqual({
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    type: "string",
+  });
+});
+
 test("_ref", () => {
   // const a = z.promise(z.string().describe("a"));
   const a = z.toJSONSchema(z.promise(z.string().describe("a")));
