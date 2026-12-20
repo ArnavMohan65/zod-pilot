@@ -691,3 +691,24 @@ test("when", () => {
     }
   `);
 });
+
+test("async when guard in refine check", async () => {
+  const schema = z.object({
+    val: z.number(),
+  }).refine((data) => data.val > 0, {
+    message: "val must be positive",
+    when: async (payload) => {
+      await new Promise((r) => setTimeout(r, 5));
+      return payload.value !== undefined;
+    },
+  });
+
+  const res = await schema.safeParseAsync({ val: -1 });
+  expect(res.success).toBe(false);
+
+  const resOk = await schema.safeParseAsync({ val: 5 });
+  expect(resOk.success).toBe(true);
+
+  expect(() => schema.parse({ val: -1 })).toThrow(z.core.$ZodAsyncError);
+});
+

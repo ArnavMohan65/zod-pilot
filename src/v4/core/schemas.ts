@@ -244,6 +244,22 @@ export const $ZodType: core.$constructor<$ZodType> = /*@__PURE__*/ core.$constru
           if (ch._zod.def.when) {
             if (util.explicitlyAborted(payload)) continue;
             const shouldRun = ch._zod.def.when(payload);
+            if (shouldRun instanceof Promise) {
+              if (ctx?.async === false) {
+                throw new core.$ZodAsyncError();
+              }
+              asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
+                const res = await shouldRun;
+                if (!res) return;
+                const currLen = payload.issues.length;
+                const _ = await ch._zod.check(payload as any);
+                const nextLen = payload.issues.length;
+                if (nextLen === currLen) return;
+                util.attachSchema(payload.issues, currLen, inst);
+                if (!isAborted) isAborted = util.aborted(payload, currLen);
+              });
+              continue;
+            }
             if (!shouldRun) continue;
           } else if (isAborted) {
             continue;
@@ -254,7 +270,7 @@ export const $ZodType: core.$constructor<$ZodType> = /*@__PURE__*/ core.$constru
           if (_ instanceof Promise && ctx?.async === false) {
             throw new core.$ZodAsyncError();
           }
-          if (asyncResult || _ instanceof Promise) {
+          if (asyncResult !== undefined || _ instanceof Promise) {
             asyncResult = (asyncResult ?? Promise.resolve()).then(async () => {
               await _;
               const nextLen = payload.issues.length;
@@ -270,7 +286,7 @@ export const $ZodType: core.$constructor<$ZodType> = /*@__PURE__*/ core.$constru
           }
         }
 
-        if (asyncResult) {
+        if (asyncResult !== undefined) {
           return asyncResult.then(() => {
             return payload;
           });
