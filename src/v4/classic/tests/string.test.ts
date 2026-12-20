@@ -1085,6 +1085,18 @@ test("slugify", () => {
   // can be chained with other methods
   expect(z.string().slugify().min(5).parse("Hello World")).toEqual("hello-world");
   expect(() => z.string().slugify().min(20).parse("Hello World")).toThrow();
+
+  // regression tests for backtracking and edge cases
+  expect(z.string().slugify().parse("---")).toEqual("");
+  expect(z.string().slugify().parse("  - - -  ")).toEqual("");
+  expect(z.string().slugify().parse("---a---b---c---")).toEqual("a-b-c");
+
+  const longInput = "a" + "-".repeat(50000) + "b" + "-".repeat(50000);
+  const startTime = Date.now();
+  const result = z.string().slugify().parse(longInput);
+  const duration = Date.now() - startTime;
+  expect(result).toEqual("a-b");
+  expect(duration).toBeLessThan(1000);
 });
 
 // test("IP validation", () => {
