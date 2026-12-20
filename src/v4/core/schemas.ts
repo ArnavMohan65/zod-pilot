@@ -1856,7 +1856,7 @@ function capSize(inst: $ZodType, size: (input: any) => number): void {
       for (const [max, ch] of util.sizeCaps(inst._zod.def.checks)) {
         if (n > max && ch._zod.def.when!(payload)) {
           const start = payload.issues.length;
-          ch._zod.check(payload as ParsePayload<never>);
+          void ch._zod.check(payload as ParsePayload<never>);
           // the value is still the raw input, so no later check may read it
           (payload.issues[start] as { continue?: boolean }).continue = false;
           util.attachSchema(payload.issues, start, inst);
