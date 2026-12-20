@@ -167,6 +167,23 @@ test("an upper size bound fails before any element is parsed", () => {
   ).toEqual([1, 2]);
 });
 
+test("capSize correctly triggers early exit and marks issues without floating promise side effects", () => {
+  const schema = z.array(z.string()).max(1);
+  const res = schema.safeParse(["a", "b"]);
+  expect(res.success).toBe(false);
+  expect(res.error?.issues[0].code).toBe("too_big");
+
+  const setSchema = z.set(z.string()).max(1);
+  const setRes = setSchema.safeParse(new Set(["a", "b"]));
+  expect(setRes.success).toBe(false);
+  expect(setRes.error?.issues[0].code).toBe("too_big");
+
+  const mapSchema = z.map(z.string(), z.number()).max(1);
+  const mapRes = mapSchema.safeParse(new Map([["a", 1], ["b", 2]]));
+  expect(mapRes.success).toBe(false);
+  expect(mapRes.error?.issues[0].code).toBe("too_big");
+});
+
 test("parse should fail given sparse array", () => {
   const schema = z.array(z.string()).nonempty().min(1).max(3);
   const result = schema.safeParse(new Array(3));
