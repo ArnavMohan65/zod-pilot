@@ -188,7 +188,7 @@ const error: () => errors.$ZodErrorMap = () => {
 
           // Special case for singular (minimum === 1)
           if (issue.minimum === 1 && issue.inclusive) {
-            const singularPhrase = issue.origin === "set" ? "לפחות פריט אחד" : "לפחות פריט אחד";
+            const singularPhrase = "לפחות פריט אחד";
             return `קטן מדי: ${subject} ${verb} להכיל ${singularPhrase}`;
           }
 
