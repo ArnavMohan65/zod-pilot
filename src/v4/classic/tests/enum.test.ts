@@ -303,3 +303,11 @@ test("enum with diagonal keys", () => {
 
   expect(schema_02.safeParse("A")).toMatchObject({ success: true });
 });
+
+test("$InferEnumOutput and $InferEnumInput clean types", () => {
+  type TestEnum = { A: "a"; B: "b" };
+  type Output = z.core.$InferEnumOutput<TestEnum>;
+  type Input = z.core.$InferEnumInput<TestEnum>;
+  expectTypeOf<Output>().toEqualTypeOf<"a" | "b">();
+  expectTypeOf<Input>().toEqualTypeOf<"a" | "b">();
+});
