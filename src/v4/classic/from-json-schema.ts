@@ -240,7 +240,12 @@ function canonicalKey(value: unknown, seen: Set<object>): string | null {
       }
       return `a${parts.length}:[${parts.join(",")}]`;
     }
-    const keys = Object.keys(value as object).sort((a, b) => a.localeCompare(b));
+    // Code-unit comparison; localeCompare treats distinct canonically equivalent strings as equal and is locale-dependent
+    const keys = Object.keys(value as object).sort((a, b) => {
+      if (a < b) return -1;
+      if (a > b) return 1;
+      return 0;
+    });
     const parts: string[] = [];
     for (const k of keys) {
       const key = canonicalKey((value as any)[k], seen);
