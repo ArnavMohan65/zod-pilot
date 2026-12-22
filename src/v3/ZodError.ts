@@ -224,7 +224,7 @@ export class ZodError<T = any> extends Error {
     const processError = (error: ZodError) => {
       for (const issue of error.issues) {
         if (issue.code === "invalid_union") {
-          issue.unionErrors.map(processError);
+          issue.unionErrors.forEach(processError);
         } else if (issue.code === "invalid_return_type") {
           processError(issue.returnTypeError);
         } else if (issue.code === "invalid_arguments") {
