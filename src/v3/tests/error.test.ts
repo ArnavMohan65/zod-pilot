@@ -584,3 +584,16 @@ test("format() handles an input-derived _errors path", () => {
     expect((nested.error.format() as any).parent.child._errors).toEqual(["Expected string, received number"]);
   }
 });
+
+test("format() handles union errors", () => {
+  const schema = z.union([z.string(), z.number()]);
+  const result = schema.safeParse(true);
+  expect(result.success).toEqual(false);
+  if (!result.success) {
+    const formatted = result.error.format();
+    expect(formatted._errors).toEqual([
+      "Expected string, received boolean",
+      "Expected number, received boolean",
+    ]);
+  }
+});
