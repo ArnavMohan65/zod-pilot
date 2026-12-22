@@ -260,6 +260,18 @@ export function compileFn<T extends SomeType>(schema: T, options?: CompileFnOpti
   const constantNames = ["INVALID", ...ctx.constants.keys()];
   const constantValues = [INVALID, ...ctx.constants.values()];
 
+  // Validate that all constant names are safe JavaScript identifiers
+  const safeIdentifierRegex = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
+  for (const name of constantNames) {
+    if (!safeIdentifierRegex.test(name)) {
+      throw new ZodCompileUnsupportedError(`invalid constant identifier: ${name}`);
+    }
+  }
+
+  if (!util.allowsEval.value) {
+    throw new ZodCompileUnsupportedError("dynamic code evaluation is disabled (jitless mode or CSP)");
+  }
+
   const code = doc.content.join("\n");
   const fullCode = options?.debug
     ? constantNames.length > 0
@@ -642,7 +654,8 @@ function generatePropertyCheck(
   def: checks.$ZodCheckPropertyDef,
   accessor: string
 ): void {
-  const propAccessor = `${accessor}[${JSON.stringify(def.property)}]`;
+  const propKey = typeof def.property === "symbol" ? addConstant(ctx, def.property) : util.esc(String(def.property));
+  const propAccessor = `${accessor}[${propKey}]`;
   generateCheck(doc, ctx, def.schema as SomeType, propAccessor);
 }
 

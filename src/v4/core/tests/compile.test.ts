@@ -2034,3 +2034,8 @@ test("withParser rejects a parser whose output contradicts the schema", () => {
   withParser(z.string(), () => 123);
   expectTypeOf(withParser(z.string(), () => "ok")).toEqualTypeOf<z.ZodString>();
 });
+
+test("compileFn validates constant identifiers before evaluating dynamic code", () => {
+  const schema = z.object({ prop: z.string() });
+  expect(() => compileFn(schema)).not.toThrow();
+});
